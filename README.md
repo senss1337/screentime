@@ -22,6 +22,19 @@ One small background agent on your Mac. No cloud service, no account, no Activit
 
 </div>
 
+## What this fork adds
+
+This is a fork of [nichtlegacy/screentime](https://github.com/nichtlegacy/screentime). It keeps the upstream exporter as it is and adds two things I was missing: time per website, and a second source for the Mac's own usage.
+
+- **Website time**: every `screentime run` and `screentime sync` also reads Chrome history (all profiles) and Safari history on the Mac into a new `web_visits` table in the same SQLite database.
+- **Safari on other devices**: Safari visits that iCloud synced from another device are stored as `iphone`. They only arrive while Safari is running on the Mac.
+- **Time per site is an estimate**: the gap to the next visit in the same browser, capped at 10 minutes, and for Chrome also at the visit duration Chrome recorded.
+- **`screentime web`**: prints the day's total and top sites as text, Markdown or JSON. If Screen Time has that browser's time for the day, the estimates are scaled down to it, and Safari time with no history behind it (private browsing, or not synced yet) is listed separately.
+- **Mac usage from Biome**: a new `biome_local` source reads the Mac's own `App.InFocus/local` stream. It stays silent until knowledgeC's `/app/usage` is 6 hours or more behind Biome, then continues from knowledgeC's last row. I saw that freeze on macOS 26.4.1.
+- **What it leaves out**: time on the lock screen and the screen saver is dropped, and display-off periods are cut where knowledgeC still records them. Website time stays in SQLite and the CLI. It is not exported to InfluxDB, Grafana, Home Assistant or the MCP server.
+
+The Quick start below installs upstream. To get these changes, install from this fork: `uv tool install git+https://github.com/senss1337/screentime`. Both additions are on by default and need no extra permission beyond the Full Disk Access the setup already asks for. To turn one off, set `web = false` or `biome_local = false` under `[sources]` in the config.
+
 ## Overview
 
 Apple shows Screen Time on each device, for a week or two, and nowhere else. You cannot keep it, query it, chart it next to other data or trigger anything from it. Yet every Mac signed in to your Apple Account already receives the app usage of your iPhone and iPad through iCloud.
